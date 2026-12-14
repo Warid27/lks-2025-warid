@@ -47,6 +47,7 @@
                         <li>Input Username and select a difficulty level</li>
                         <li>Use arrow keys or WASD to move your character</li>
                         <li>Press SPACE to place a bomb</li>
+                        <li>On a phone, use the on-screen arrows and the bomb button</li>
                         <li>Blow up as many walls as possible</li>
                         <li>Collect power-ups from destroyed walls</li>
                         <li>Avoid being caught in explosions</li>
@@ -61,8 +62,10 @@
 
       <!-- Game Area -->
       <section id="gameContainer" class="hidden">
-        <div id="gamePreview">
-          <div class="player" id="player"></div>
+        <div id="boardWrap">
+          <div id="gamePreview">
+            <div class="player" id="player"></div>
+          </div>
         </div>
         <div id="sidebar">
           <h1 class="text-logo">
@@ -98,6 +101,20 @@
             <img src="./Images/ice.png" alt="Ice Cubes" />
             <span>=</span>
             <span id="ice_cube">0</span>
+          </div>
+        </div>
+
+        <!-- On-screen controls for phones and tablets -->
+        <div id="touchControls" aria-label="Game controls">
+          <div class="dpad">
+            <button type="button" class="touch-btn up" data-move="up" aria-label="Move up">&#9650;</button>
+            <button type="button" class="touch-btn left" data-move="left" aria-label="Move left">&#9664;</button>
+            <button type="button" class="touch-btn right" data-move="right" aria-label="Move right">&#9654;</button>
+            <button type="button" class="touch-btn down" data-move="down" aria-label="Move down">&#9660;</button>
+          </div>
+          <div class="touch-actions">
+            <button type="button" class="touch-btn pause" data-action="pause" aria-label="Pause">II</button>
+            <button type="button" class="touch-btn bomb-btn" data-action="bomb" aria-label="Place bomb"></button>
           </div>
         </div>
       </section>

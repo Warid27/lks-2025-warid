@@ -1203,6 +1203,98 @@ function startBgMusicOnce() {
 
 document.addEventListener("click", startBgMusicOnce);
 
+// ------------------------------------------------------------------
+// Phone and tablet support
+// ------------------------------------------------------------------
+
+// Same breakpoint as the responsive block in style.css
+const compactLayout = window.matchMedia(
+  "(max-width: 900px), (pointer: coarse) and (max-width: 1366px)"
+);
+
+// The board is built on a fixed 55px grid (610 x 500). On small screens
+// we scale the whole board down instead of changing the game logic.
+const BOARD_WIDTH = 610;
+const BOARD_HEIGHT = 500;
+
+function fitBoard() {
+  const wrap = $("boardWrap");
+  if (!wrap || !elements.gamePreview) return;
+
+  if (!compactLayout.matches) {
+    elements.gamePreview.style.transform = "";
+    wrap.style.width = "";
+    wrap.style.height = "";
+    return;
+  }
+
+  const sidebar = $("sidebar");
+  const controls = $("touchControls");
+  const containerStyle = getComputedStyle(elements.gameContainer);
+  const padX =
+    parseFloat(containerStyle.paddingLeft) +
+    parseFloat(containerStyle.paddingRight);
+  const availableWidth = elements.gameContainer.clientWidth - padX;
+
+  // Leave room for the stats bar and the controls so the board fits on screen
+  const usedHeight =
+    (sidebar ? sidebar.offsetHeight : 0) +
+    (controls ? controls.offsetHeight : 0) +
+    48;
+  const availableHeight = window.innerHeight - usedHeight;
+
+  const scale = Math.min(
+    1,
+    availableWidth / BOARD_WIDTH,
+    Math.max(availableHeight, 200) / BOARD_HEIGHT
+  );
+
+  elements.gamePreview.style.transform = `scale(${scale})`;
+  wrap.style.width = `${BOARD_WIDTH * scale}px`;
+  wrap.style.height = `${BOARD_HEIGHT * scale}px`;
+}
+
+window.addEventListener("resize", fitBoard);
+window.addEventListener("orientationchange", fitBoard);
+if (compactLayout.addEventListener) {
+  compactLayout.addEventListener("change", fitBoard);
+}
+
+// Refit whenever the game screen becomes visible
+new MutationObserver(() => {
+  if (!elements.gameContainer.classList.contains("hidden")) {
+    requestAnimationFrame(fitBoard);
+  }
+}).observe(elements.gameContainer, {
+  attributes: true,
+  attributeFilter: ["class"],
+});
+
+// On-screen buttons call the same functions as the keyboard
+const touchControls = $("touchControls");
+if (touchControls) {
+  touchControls.addEventListener("pointerdown", (event) => {
+    const button = event.target.closest(".touch-btn");
+    if (!button) return;
+    event.preventDefault();
+
+    if (!gameState.isPlaying || gameState.isOver) return;
+
+    if (button.dataset.action === "pause") {
+      helpers.pauseGame();
+      return;
+    }
+
+    if (gameState.isPaused) return;
+
+    if (button.dataset.move) {
+      gameFunction.playerMove(button.dataset.move);
+    } else if (button.dataset.action === "bomb") {
+      gameFunction.placeBomb();
+    }
+  });
+}
+
 // Make game functions available globally
 window.game = gameFunction;
 window.helpers = helpers;
